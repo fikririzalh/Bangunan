@@ -131,7 +131,7 @@ class AdminController extends Controller
 
     private function deleteOldImage(string $oldPhotoPath): void
     {
-        $fullPath = public_path('upload/user_images/' . $oldPhotoPath);
+        $fullPath = public_path('upload/user_images/'.$oldPhotoPath);
         if (file_exists($fullPath)) {
             unlink($fullPath);
         }
