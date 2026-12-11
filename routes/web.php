@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,4 +35,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/admin/password/update', [AdminController::class, 'PasswordUpdate'])
         ->name('admin.password.update');
+});
+
+// Hanya pemilik yang boleh mengelola pengguna.
+Route::middleware(['auth', 'can:kelola-pengguna'])->group(function () {
+    Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
 });

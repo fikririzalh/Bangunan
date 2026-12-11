@@ -13,6 +13,10 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_PEMILIK = 'pemilik';
+
+    public const ROLE_KASIR = 'kasir';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -27,6 +31,15 @@ class User extends Authenticatable
         'photo',
         'phone',
         'address',
+    ];
+
+    /**
+     * Peran bawaan untuk akun baru: hak akses paling kecil.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => self::ROLE_KASIR,
     ];
 
     /**
@@ -50,5 +63,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function isPemilik(): bool
+    {
+        return $this->role === self::ROLE_PEMILIK;
     }
 }
