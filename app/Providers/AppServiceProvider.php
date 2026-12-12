@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Hak akses dinamai dari pekerjaannya, bukan dari jabatannya.
+        Gate::define('kelola-pengguna', fn (User $user) => $user->isPemilik());
+
     }
 }

@@ -105,7 +105,7 @@ test('role cannot be set through mass assignment', function () {
         'role' => 'owner',
     ]);
 
-    expect($user->fresh()->role)->toBe('user');
+    expect($user->fresh()->role)->toBe(User::ROLE_KASIR);
 });
 
 test('profile fields can still be mass assigned', function () {
