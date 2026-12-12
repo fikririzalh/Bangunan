@@ -40,4 +40,6 @@ Route::middleware('auth')->group(function () {
 // Hanya pemilik yang boleh mengelola pengguna.
 Route::middleware(['auth', 'can:kelola-pengguna'])->group(function () {
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
+    Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
+    Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
 });

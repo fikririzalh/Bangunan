@@ -8,6 +8,9 @@
                 <div class="flex-grow-1">
                     <h4 class="fs-18 fw-semibold m-0">Kelola Pengguna</h4>
                 </div>
+                <div>
+                    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">Tambah Pengguna</a>
+                </div>
             </div>
 
             <div class="row">
