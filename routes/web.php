@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -42,4 +43,9 @@ Route::middleware(['auth', 'can:kelola-pengguna'])->group(function () {
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
     Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
+});
+
+// Pelanggan dikelola pemilik dan kasir.
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
 });
