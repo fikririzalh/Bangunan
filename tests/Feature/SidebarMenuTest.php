@@ -1,0 +1,32 @@
+<?php
+
+use App\Models\User;
+
+test('kasir sees the customer menu but not user management', function () {
+    $kasir = User::factory()->create(['role' => User::ROLE_KASIR]);
+
+    $this->actingAs($kasir)
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertSee(route('admin.customers.index'))
+        ->assertDontSee(route('admin.users.index'));
+});
+
+test('pemilik sees both the customer menu and user management', function () {
+    $pemilik = User::factory()->create(['role' => User::ROLE_PEMILIK]);
+
+    $this->actingAs($pemilik)
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertSee(route('admin.customers.index'))
+        ->assertSee(route('admin.users.index'));
+});
+
+test('the template demo menu is gone', function () {
+    $pemilik = User::factory()->create(['role' => User::ROLE_PEMILIK]);
+
+    $this->actingAs($pemilik)
+        ->get('/dashboard')
+        ->assertDontSee('auth-register.html')
+        ->assertDontSee('Error Pages');
+});
