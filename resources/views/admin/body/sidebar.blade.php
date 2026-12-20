@@ -41,6 +41,13 @@
                     </a>
                 </li>
 
+                <li>
+                    <a href="{{ route('admin.products.index') }}" class="tp-link">
+                        <i data-feather="package"></i>
+                        <span> Barang </span>
+                    </a>
+                </li>
+
                 @can('kelola-pengguna')
                     <li class="menu-title">Pengaturan</li>
 

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -48,4 +50,16 @@ Route::middleware(['auth', 'can:kelola-pengguna'])->group(function () {
 // Pelanggan dikelola pemilik dan kasir.
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
+});
+
+// Barang: semua pegawai boleh melihat daftar, hanya pemilik yang boleh mengubah.
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('products', ProductController::class)->only(['index']);
+
+    Route::middleware('can:kelola-barang')->group(function () {
+        Route::resource('products', ProductController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('products.units', ProductUnitController::class)
+            ->only(['create', 'store', 'edit', 'update'])
+            ->scoped();
+    });
 });

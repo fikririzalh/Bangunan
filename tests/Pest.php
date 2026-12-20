@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Product;
+use App\Models\ProductUnit;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +50,35 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+|--------------------------------------------------------------------------
+| Fungsi pembantu untuk semua tes
+|--------------------------------------------------------------------------
+*/
+
+function buatKasir(): User
+{
+    return User::factory()->create(['role' => User::ROLE_KASIR]);
+}
+
+function buatPemilik(): User
+{
+    return User::factory()->create(['role' => User::ROLE_PEMILIK]);
+}
+
+/**
+ * Barang dengan satu satuan jual. Isi bawaan boleh ditimpa.
+ *
+ * @param  array<string, mixed>  $barang
+ * @param  array<string, mixed>  $satuan
+ */
+function buatBarang(array $barang = [], array $satuan = []): Product
+{
+    $product = Product::factory()->create($barang);
+
+    ProductUnit::factory()->for($product)->create($satuan);
+
+    return $product;
 }
