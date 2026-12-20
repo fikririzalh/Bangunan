@@ -30,3 +30,13 @@ test('the template demo menu is gone', function () {
         ->assertDontSee('auth-register.html')
         ->assertDontSee('Error Pages');
 });
+
+test('both roles see the product menu', function () {
+    $this->actingAs(buatKasir())
+        ->get('/dashboard')
+        ->assertSee(route('admin.products.index'));
+
+    $this->actingAs(buatPemilik())
+        ->get('/dashboard')
+        ->assertSee(route('admin.products.index'));
+});
