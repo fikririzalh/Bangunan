@@ -1,17 +1,6 @@
 <?php
 
 use App\Models\Customer;
-use App\Models\User;
-
-function buatKasir(): User
-{
-    return User::factory()->create(['role' => User::ROLE_KASIR]);
-}
-
-function buatPemilik(): User
-{
-    return User::factory()->create(['role' => User::ROLE_PEMILIK]);
-}
 
 // ---------- Akses ----------
 

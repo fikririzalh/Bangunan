@@ -28,5 +28,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Hak akses dinamai dari pekerjaannya, bukan dari jabatannya.
         Gate::define('kelola-pengguna', fn (User $user) => $user->isPemilik());
+
+        Gate::define('kelola-barang', fn (User $user) => $user->isPemilik());
     }
 }
