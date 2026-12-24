@@ -40,3 +40,12 @@ test('both roles see the product menu', function () {
         ->get('/dashboard')
         ->assertSee(route('admin.products.index'));
 });
+
+test('both roles see the sale menus', function () {
+    foreach ([buatKasir(), buatPemilik()] as $user) {
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertSee(route('admin.sales.create'))
+            ->assertSee(route('admin.sales.index'));
+    }
+});
