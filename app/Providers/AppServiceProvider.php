@@ -30,5 +30,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('kelola-pengguna', fn (User $user) => $user->isPemilik());
 
         Gate::define('kelola-barang', fn (User $user) => $user->isPemilik());
+
+        Gate::define('ubah-harga-nota', fn (User $user) => $user->isPemilik());
     }
 }
