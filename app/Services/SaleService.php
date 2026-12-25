@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Sale;
+use App\Models\SalePayment;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -76,6 +77,7 @@ class SaleService
                 'unit_price' => $price,
                 'base_quantity' => self::fromMilli($baseMilli),
                 'line_total' => $lineTotal,
+                'stock_deducted' => (bool) $unit->product->track_stock,
             ];
 
             $subtotal += $lineTotal;
@@ -152,6 +154,68 @@ class SaleService
         }
 
         return $sale;
+    }
+
+    /**
+     * Membatalkan nota: nota tetap ada dengan tanda batal, dan stok kembali.
+     * Hanya baris yang dulu memotong stok yang mengembalikannya.
+     */
+    public function cancel(Sale $sale, User $by, string $reason): void
+    {
+        DB::transaction(function () use ($sale, $by, $reason) {
+            // Kunci baris nota supaya dua tekanan tombol bersamaan tidak mengembalikan stok dua kali.
+            $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->isCancelled()) {
+                throw ValidationException::withMessages(['sale' => 'Nota ini sudah dibatalkan sebelumnya.']);
+            }
+
+            foreach ($locked->items as $item) {
+                if ($item->stock_deducted) {
+                    Product::whereKey($item->product_id)->increment('stock', $item->base_quantity);
+                }
+            }
+
+            $locked->forceFill([
+                'status' => Sale::STATUS_CANCELLED,
+                'cancelled_at' => now(),
+                'cancelled_by' => $by->id,
+                'cancel_reason' => $reason,
+            ])->save();
+        });
+    }
+
+    /**
+     * Mencatat pembayaran susulan untuk kasbon. Tidak boleh melebihi sisa.
+     */
+    public function addPayment(Sale $sale, User $by, int $amount, string $method): SalePayment
+    {
+        return DB::transaction(function () use ($sale, $by, $amount, $method) {
+            $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->isCancelled()) {
+                throw ValidationException::withMessages(['amount' => 'Nota ini dibatalkan, tidak bisa menerima pembayaran.']);
+            }
+
+            $remaining = $locked->remaining();
+
+            if ($remaining < 1) {
+                throw ValidationException::withMessages(['amount' => 'Nota ini sudah lunas.']);
+            }
+
+            if ($amount > $remaining) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Pembayaran melebihi sisa kasbon (Rp '.number_format($remaining, 0, ',', '.').').',
+                ]);
+            }
+
+            return $locked->payments()->create([
+                'user_id' => $by->id,
+                'amount' => $amount,
+                'method' => $method,
+                'paid_at' => now(),
+            ]);
+        });
     }
 
     private function nextNumber(Carbon $soldAt): string

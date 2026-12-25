@@ -24,7 +24,12 @@
                         <div class="card-body">
 
                             @if ($sale->isCancelled())
-                                <div class="alert alert-danger">Nota ini dibatalkan.</div>
+                                 <div class="alert alert-danger">
+                                    <div class="fw-semibold">Nota ini dibatalkan.</div>
+                                    {{ $sale->cancelled_at->format('d/m/Y H:i') }}@if ($sale->canceller), oleh {{ $sale->canceller->name }}@endif.
+                                    Alasan: {{ $sale->cancel_reason }}
+                                </div>
+
                             @endif
 
                             <dl class="row mb-0">
@@ -111,11 +116,77 @@
                                 @if ($sale->due_date)
                                     <div class="text-muted">Batas bayar: {{ $sale->due_date->format('d/m/Y') }}</div>
                                 @endif
+                                                    @elseif ($sale->isCancelled())
+                                <div class="fw-semibold text-danger">Dibatalkan, tidak ada tagihan.</div>
                             @else
-                                <div class="fw-semibold text-success">Lunas</div>
+                                                                <div class="fw-semibold text-success">Lunas</div>
                             @endif
                         </div>
                     </div>
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach (array_unique($errors->all()) as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if (! $sale->isCancelled() && $sale->remaining() > 0)
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="fs-16 fw-semibold mb-3">Catat pembayaran</h5>
+                                <form method="POST" action="{{ route('admin.sales.payments.store', $sale) }}"
+                                    onsubmit="this.querySelector('button').disabled = true">
+                                    @csrf
+                                    <div class="mb-3">
+                                        <label for="amount" class="form-label">Jumlah dibayar <span class="text-muted">(rupiah)</span></label>
+                                        <input type="number" inputmode="numeric" step="1" min="1" max="{{ $sale->remaining() }}"
+                                            class="form-control" id="amount" name="amount"
+                                            value="{{ old('amount', $sale->remaining()) }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="method" class="form-label">Cara bayar</label>
+                                        <select class="form-select" id="method" name="method">
+                                            <option value="tunai" @selected(old('method', 'tunai') === 'tunai')>Tunai</option>
+                                            <option value="transfer" @selected(old('method') === 'transfer')>Transfer</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Simpan Pembayaran</button>
+                                </form>
+                            </div>
+                        </div>
+                    @endif
+
+                    @can('batalkan-nota')
+                        @if (! $sale->isCancelled())
+                            <div class="card">
+                                <div class="card-body">
+                                    <details>
+                                        <summary class="fw-semibold text-danger">Batalkan nota ini</summary>
+                                        <form method="POST" action="{{ route('admin.sales.cancel', $sale) }}" class="mt-3"
+                                            onsubmit="this.querySelector('button').disabled = true">
+                                            @csrf
+                                            <p class="text-muted">
+                                                Nota tetap tersimpan dengan tanda batal, dan stok barang dikembalikan.
+                                                Kalau pembeli sudah membayar, uangnya dikembalikan di luar sistem.
+                                                Pembatalan tidak bisa diurungkan.
+                                            </p>
+                                            <div class="mb-3">
+                                                <label for="cancel_reason" class="form-label">Alasan pembatalan</label>
+                                                <input type="text" class="form-control" id="cancel_reason" name="cancel_reason"
+                                                    maxlength="255" value="{{ old('cancel_reason') }}" required>
+                                            </div>
+                                            <button type="submit" class="btn btn-danger">Ya, batalkan nota ini</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </div>
+                        @endif
+                    @endcan
+
                 </div>
             </div>
 

@@ -25,3 +25,18 @@ test('plain keeps a dot for decimals so a number field accepts it', function () 
         ->and(Format::plain('0'))->toBe('0')
         ->and(Format::plain('100'))->toBe('100');
 });
+
+test('a phone number becomes a WhatsApp number', function (?string $telepon, ?string $hasil) {
+    expect(Format::whatsappNumber($telepon))->toBe($hasil);
+})->with([
+    'local with dashes' => ['0812-3456-7890', '6281234567890'],
+    'local plain' => ['081234567890', '6281234567890'],
+    'with plus 62' => ['+62 812 3456 7890', '6281234567890'],
+    'already 62' => ['6281234567890', '6281234567890'],
+    'without leading zero' => ['81234567890', '6281234567890'],
+    'with brackets' => ['(0812) 3456 7890', '6281234567890'],
+    'empty' => ['', null],
+    'null' => [null, null],
+    'too short' => ['0812', null],
+    'foreign number' => ['+1 202 555 0100', null],
+]);

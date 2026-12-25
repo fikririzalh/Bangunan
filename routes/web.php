@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\KasbonController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SalePaymentController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -68,4 +70,14 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 // Nota penjualan: pemilik dan kasir sama-sama boleh membuat dan melihat nota.
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('sales', SaleController::class)->only(['index', 'create', 'store', 'show']);
+});
+
+// Pembayaran susulan dan rekap kasbon untuk semua pegawai; pembatalan nota hanya untuk pemilik.
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::post('sales/{sale}/payments', [SalePaymentController::class, 'store'])->name('sales.payments.store');
+    Route::get('kasbon', [KasbonController::class, 'index'])->name('kasbon.index');
+
+    Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])
+        ->middleware('can:batalkan-nota')
+        ->name('sales.cancel');
 });
