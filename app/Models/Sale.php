@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\SaleFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,7 @@ class Sale extends Model
         return [
             'sold_at' => 'datetime',
             'due_date' => 'date',
+            'cancelled_at' => 'datetime',
             'delivery_fee' => 'integer',
             'total' => 'integer',
         ];
@@ -56,6 +58,23 @@ class Sale extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function canceller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /**
+     * @param  Builder<Sale>  $query
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('status', self::STATUS_ACTIVE);
+
     }
 
     /**
@@ -87,11 +106,14 @@ class Sale extends Model
         return (int) ($this->payments_sum_amount ?? $this->payments()->sum('amount'));
     }
 
-    /**
-     * Sisa tagihan (kasbon) nota ini.
-     */
+    //  * Sisa tagihan (kasbon) nota ini. Nota yang dibatalkan tidak menagih apa pun.
+    //  */
     public function remaining(): int
     {
+        if ($this->isCancelled()) {
+            return 0;
+        }
+
         return max(0, $this->total - $this->paidAmount());
     }
 }

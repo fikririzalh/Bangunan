@@ -2,7 +2,9 @@
 
 use App\Models\Product;
 use App\Models\ProductUnit;
+use App\Models\Sale;
 use App\Models\User;
+use App\Services\SaleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -81,4 +83,63 @@ function buatBarang(array $barang = [], array $satuan = []): Product
     ProductUnit::factory()->for($product)->create($satuan);
 
     return $product;
+}
+
+/**
+ * Semen contoh: stok 2.500 kg, dijual per sak (50 kg), kresek (5 kg), dan kg.
+ * Angka hanya untuk tes, bukan harga toko.
+ *
+ * @return array{product: Product, sak: int, kresek: int, kg: int}
+ */
+function siapkanSemen(): array
+{
+    $semen = Product::factory()->create([
+        'code' => 'SMN-001',
+        'name' => 'Semen Contoh',
+        'base_unit' => 'kg',
+        'stock' => 2500,
+    ]);
+
+    $sak = $semen->units()->create(['name' => 'sak', 'qty_in_base' => 50, 'price' => 77000]);
+    $kresek = $semen->units()->create(['name' => 'kresek', 'qty_in_base' => 5, 'price' => 13000]);
+    $kg = $semen->units()->create(['name' => 'kg', 'qty_in_base' => 1, 'price' => 1540]);
+
+    return ['product' => $semen, 'sak' => $sak->id, 'kresek' => $kresek->id, 'kg' => $kg->id];
+}
+
+/**
+ * Pasir contoh: stoknya tidak dihitung, dijual per seperempat kolbak.
+ */
+function siapkanPasir(): int
+{
+    $pasir = Product::factory()->create(['name' => 'Pasir Contoh', 'base_unit' => 'kolbak', 'stock' => 0, 'track_stock' => false]);
+
+    return $pasir->units()->create(['name' => 'seperempat', 'qty_in_base' => 0.25, 'price' => 100000])->id;
+}
+
+/**
+ * Isian formulir nota yang sah. Isi bawaan boleh ditimpa.
+ *
+ * @param  array<int, array<string, mixed>>  $lines
+ * @param  array<string, mixed>  $timpa
+ * @return array<string, mixed>
+ */
+function isianNota(array $lines, int $paid, array $timpa = []): array
+{
+    return array_merge(['lines' => $lines, 'paid' => $paid], $timpa);
+}
+
+/**
+ * Membuat nota lewat SaleService (seperti kasir menekan Simpan) untuk bahan tes.
+ *
+ * @param  array{product: Product, sak: int, kresek: int, kg: int}  $semen
+ */
+function buatNotaSemen(array $semen, int $sak, int $paid, ?int $customerId = null, ?string $dueDate = null): Sale
+{
+    return app(SaleService::class)->create(buatPemilik(), array_filter([
+        'lines' => [['product_unit_id' => $semen['sak'], 'quantity' => (string) $sak]],
+        'paid' => $paid,
+        'customer_id' => $customerId,
+        'due_date' => $dueDate,
+    ], fn ($value) => $value !== null));
 }

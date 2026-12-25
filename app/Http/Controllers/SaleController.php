@@ -100,9 +100,23 @@ class SaleController extends Controller
         return $redirect;
     }
 
+    public function cancel(Request $request, Sale $sale, SaleService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'cancel_reason' => ['required', 'string', 'min:3', 'max:255'],
+        ]);
+
+        $service->cancel($sale, $request->user(), $data['cancel_reason']);
+
+        return redirect()->route('admin.sales.show', $sale)->with([
+            'message' => 'Nota '.$sale->number.' dibatalkan dan stok dikembalikan',
+            'alert-type' => 'success',
+        ]);
+    }
+
     public function show(Sale $sale): View
     {
-        $sale->load(['items', 'payments.user', 'customer', 'user']);
+        $sale->load(['items', 'payments.user', 'customer', 'user', 'canceller']);
 
         return view('admin.sales.show', compact('sale'));
     }

@@ -33,4 +33,25 @@ class Format
 
         return rtrim(rtrim($text, '0'), '.');
     }
+
+    /**
+     * Nomor telepon untuk tautan WhatsApp (format internasional tanpa tanda plus).
+     * "0812-3456-7890" menjadi "6281234567890". Kalau bukan nomor telepon yang masuk akal, hasilnya null.
+     */
+    public static function whatsappNumber(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+
+        if ($digits === '' || $digits === null) {
+            return null;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        } elseif (str_starts_with($digits, '8')) {
+            $digits = '62'.$digits;
+        }
+
+        return (str_starts_with($digits, '62') && strlen($digits) >= 10 && strlen($digits) <= 15) ? $digits : null;
+    }
 }

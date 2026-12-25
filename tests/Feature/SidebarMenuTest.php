@@ -49,3 +49,11 @@ test('both roles see the sale menus', function () {
             ->assertSee(route('admin.sales.index'));
     }
 });
+
+test('both roles see the kasbon menu', function () {
+    foreach ([buatKasir(), buatPemilik()] as $user) {
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertSee(route('admin.kasbon.index'));
+    }
+});

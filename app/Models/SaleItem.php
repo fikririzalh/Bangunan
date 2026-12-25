@@ -16,6 +16,8 @@ class SaleItem extends Model
         'unit_price',
         'base_quantity',
         'line_total',
+        'stock_deducted',
+
     ];
 
     /**
@@ -28,6 +30,8 @@ class SaleItem extends Model
             'base_quantity' => 'decimal:3',
             'unit_price' => 'integer',
             'line_total' => 'integer',
+            'stock_deducted' => 'boolean',
+
         ];
     }
 
