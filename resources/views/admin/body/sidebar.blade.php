@@ -49,6 +49,13 @@
                 </li>
 
                 <li>
+                    <a href="{{ route('admin.kasbon.index') }}" class="tp-link">
+                        <i data-feather="credit-card"></i>
+                        <span> Kasbon </span>
+                    </a>
+                </li>
+
+                <li>
                     <a href="{{ route('admin.customers.index') }}" class="tp-link">
 
                         <i data-feather="users"></i>
