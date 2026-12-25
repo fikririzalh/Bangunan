@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductUnitController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,4 +63,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
             ->only(['create', 'store', 'edit', 'update'])
             ->scoped();
     });
+});
+
+// Nota penjualan: pemilik dan kasir sama-sama boleh membuat dan melihat nota.
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('sales', SaleController::class)->only(['index', 'create', 'store', 'show']);
 });

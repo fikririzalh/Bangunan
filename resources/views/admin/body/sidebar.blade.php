@@ -35,7 +35,22 @@
                 </li>
 
                 <li>
+                    <a href="{{ route('admin.sales.create') }}" class="tp-link">
+                        <i data-feather="shopping-cart"></i>
+                        <span> Nota Baru </span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ route('admin.sales.index') }}" class="tp-link">
+                        <i data-feather="file-text"></i>
+                        <span> Daftar Nota </span>
+                    </a>
+                </li>
+
+                <li>
                     <a href="{{ route('admin.customers.index') }}" class="tp-link">
+
                         <i data-feather="users"></i>
                         <span> Pelanggan </span>
                     </a>
