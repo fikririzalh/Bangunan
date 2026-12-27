@@ -56,7 +56,15 @@
                 </li>
 
                 <li>
+                    <a href="{{ route('admin.supplier-bills.index') }}" class="tp-link">
+                        <i data-feather="truck"></i>
+                        <span> Hutang Supplier </span>
+                    </a>
+                </li>
+
+                <li>
                     <a href="{{ route('admin.customers.index') }}" class="tp-link">
+
 
                         <i data-feather="users"></i>
                         <span> Pelanggan </span>
