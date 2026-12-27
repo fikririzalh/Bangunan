@@ -57,3 +57,11 @@ test('both roles see the kasbon menu', function () {
             ->assertSee(route('admin.kasbon.index'));
     }
 });
+
+test('both roles see the supplier debt menu', function () {
+    foreach ([buatKasir(), buatPemilik()] as $user) {
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertSee(route('admin.supplier-bills.index'));
+    }
+});
