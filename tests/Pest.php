@@ -3,8 +3,11 @@
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Sale;
+use App\Models\Supplier;
+use App\Models\SupplierBill;
 use App\Models\User;
 use App\Services\SaleService;
+use App\Services\SupplierBillService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -142,4 +145,20 @@ function buatNotaSemen(array $semen, int $sak, int $paid, ?int $customerId = nul
         'customer_id' => $customerId,
         'due_date' => $dueDate,
     ], fn ($value) => $value !== null));
+}
+
+/**
+ * Mencatat bon supplier lewat SupplierBillService (seperti kasir menekan Simpan) untuk bahan tes.
+ * Angka hanya untuk tes, bukan data toko.
+ *
+ * @param  array<string, mixed>  $timpa
+ */
+function buatBon(int $amount, ?Supplier $supplier = null, ?string $dueDate = null, array $timpa = []): SupplierBill
+{
+    return app(SupplierBillService::class)->create(buatKasir(), array_merge([
+        'supplier_id' => $supplier?->id,
+        'bill_date' => now()->toDateString(),
+        'amount' => $amount,
+        'due_date' => $dueDate,
+    ], $timpa));
 }

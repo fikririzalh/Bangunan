@@ -8,6 +8,9 @@ use App\Http\Controllers\ProductUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SalePaymentController;
+use App\Http\Controllers\SupplierBillController;
+use App\Http\Controllers\SupplierBillPaymentController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -80,4 +83,20 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])
         ->middleware('can:batalkan-nota')
         ->name('sales.cancel');
+});
+
+// Hutang supplier per bon: kasir dan pemilik mencatat dan melihat bon;
+// pembayaran ke supplier, pembatalan bon, dan ubah data supplier hanya pemilik.
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('supplier-bills', SupplierBillController::class)
+        ->only(['index', 'create', 'store', 'show'])
+        ->parameters(['supplier-bills' => 'supplierBill']);
+
+    Route::middleware('can:kelola-hutang-supplier')->group(function () {
+        Route::post('supplier-bills/{supplierBill}/payments', [SupplierBillPaymentController::class, 'store'])
+            ->name('supplier-bills.payments.store');
+        Route::post('supplier-bills/{supplierBill}/cancel', [SupplierBillController::class, 'cancel'])
+            ->name('supplier-bills.cancel');
+        Route::resource('suppliers', SupplierController::class)->only(['edit', 'update']);
+    });
 });
