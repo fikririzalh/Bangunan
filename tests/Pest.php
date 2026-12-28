@@ -162,3 +162,28 @@ function buatBon(int $amount, ?Supplier $supplier = null, ?string $dueDate = nul
         'due_date' => $dueDate,
     ], $timpa));
 }
+
+/**
+ * Nota pada waktu tertentu, dengan satu pembayaran pada waktu yang sama (kalau dibayar > 0).
+ * Untuk tes laporan. Angka hanya untuk tes, bukan data toko.
+ */
+function buatNotaPada(string $waktu, int $total, int $dibayar = 0, string $metode = 'tunai', ?int $customerId = null, ?string $dueDate = null): Sale
+{
+    $nota = Sale::factory()->create([
+        'sold_at' => $waktu,
+        'total' => $total,
+        'customer_id' => $customerId,
+        'due_date' => $dueDate,
+    ]);
+
+    if ($dibayar > 0) {
+        $nota->payments()->create([
+            'user_id' => buatKasir()->id,
+            'amount' => $dibayar,
+            'method' => $metode,
+            'paid_at' => $waktu,
+        ]);
+    }
+
+    return $nota;
+}
