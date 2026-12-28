@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KasbonController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductUnitController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SalePaymentController;
 use App\Http\Controllers\SupplierBillController;
@@ -18,9 +20,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('admin.index');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -99,4 +99,12 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
             ->name('supplier-bills.cancel');
         Route::resource('suppliers', SupplierController::class)->only(['edit', 'update']);
     });
+});
+
+// Laporan: stok untuk semua pegawai; omzet dan uang masuk hanya pemilik.
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('laporan/stok', [ReportController::class, 'stock'])->name('reports.stock');
+    Route::get('laporan/omzet', [ReportController::class, 'sales'])
+        ->middleware('can:lihat-omzet')
+        ->name('reports.sales');
 });

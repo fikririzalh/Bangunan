@@ -78,7 +78,26 @@
                     </a>
                 </li>
 
+                <li class="menu-title">Laporan</li>
+
+                @can('lihat-omzet')
+                    <li>
+                        <a href="{{ route('admin.reports.sales') }}" class="tp-link">
+                            <i data-feather="bar-chart-2"></i>
+                            <span> Laporan Omzet </span>
+                        </a>
+                    </li>
+                @endcan
+
+                <li>
+                    <a href="{{ route('admin.reports.stock') }}" class="tp-link">
+                        <i data-feather="clipboard"></i>
+                        <span> Laporan Stok </span>
+                    </a>
+                </li>
+
                 @can('kelola-pengguna')
+
                     <li class="menu-title">Pengaturan</li>
 
                     <li>
