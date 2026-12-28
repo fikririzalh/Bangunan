@@ -65,3 +65,15 @@ test('both roles see the supplier debt menu', function () {
             ->assertSee(route('admin.supplier-bills.index'));
     }
 });
+
+test('both roles see the stock report menu but only pemilik sees the sales report', function () {
+    $this->actingAs(buatKasir())
+        ->get('/dashboard')
+        ->assertSee(route('admin.reports.stock'))
+        ->assertDontSee(route('admin.reports.sales'));
+
+    $this->actingAs(buatPemilik())
+        ->get('/dashboard')
+        ->assertSee(route('admin.reports.stock'))
+        ->assertSee(route('admin.reports.sales'));
+});
